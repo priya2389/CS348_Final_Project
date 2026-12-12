@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Meal Plan Entry{% endblock %}
+
+{% block content %}
+  <div class="card">
+    <h1>Add Meal Plan Entry</h1>
+  </div>
+
+  <div class="card">
+    <form method="post" action="{{ url_for('meal_plan.add_entry') }}">
+      <div class="row">
+        <div class="col">
+          <label>Day of Week</label>
+          <select name="meal_day">
+            {% for day in ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] %}
+              <option value="{{ day }}" {% if day == selected_day %}selected{% endif %}>{{ day }}</option>
+            {% endfor %}
+          </select>
+
+          <label>Meal Type</label>
+          <select name="meal_type">
+            {% for meal_type in meal_types %}
+              <option value="{{ meal_type }}" {% if meal_type == selected_meal_type %}selected{% endif %}>{{ meal_type }}</option>
+            {% endfor %}
+          </select>
+
+          <label>Recipe</label>
+          <input id="recipe_filter" type="text" placeholder="Search recipes..." autocomplete="off">
+          <select id="recipe_select" name="recipe_id" size="8" required>
+            {% for recipe in recipe_rows %}
+              <option value="{{ recipe.recipe_id }}">{{ recipe.name }}</option>
+            {% endfor %}
+          </select>
+          <small id="recipe_selection_status">No recipe selected yet.</small>
+        </div>
+
+        <div class="col">
+          <label>Servings Planned</label>
+          <input type="number" name="servings_planned" value="1" min="1" step="1" required data-validation-type="whole-number">
+
+          <div class="button-row">
+            <button type="submit">Save Meal Plan</button>
+            <a class="button-link secondary" href="{{ url_for('meal_plan.show_schedule') }}">Cancel</a>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const recipeFilter = document.getElementById('recipe_filter');
+    const recipeSelect = document.getElementById('recipe_select');
+    const recipeStatus = document.getElementById('recipe_selection_status');
+
+    function updateRecipeStatus() {
+      const selected = recipeSelect.options[recipeSelect.selectedIndex];
+      if (selected && recipeStatus) {
+        recipeStatus.textContent = 'Selected recipe: ' + selected.text;
+        recipeStatus.style.color = '#1d4ed8';
+        recipeStatus.style.fontWeight = '700';
+      } else if (recipeStatus) {
+        recipeStatus.textContent = 'No recipe selected yet.';
+        recipeStatus.style.color = '#64748b';
+        recipeStatus.style.fontWeight = '400';
+      }
+    }
+
+    if (recipeFilter && recipeSelect) {
+      const options = Array.from(recipeSelect.options);
+
+      recipeSelect.addEventListener('change', updateRecipeStatus);
+      updateRecipeStatus();
+
+      recipeFilter.addEventListener('input', function () {
+        const query = recipeFilter.value.trim().toLowerCase();
+
+        options.forEach(function (option) {
+          const matches = option.text.toLowerCase().includes(query);
+          option.hidden = !matches;
+        });
+
+        const visibleOptions = options.filter(function (option) {
+          return !option.hidden;
+        });
+
+        if (!query) {
+          recipeSelect.selectedIndex = 0;
+          updateRecipeStatus();
+          return;
+        }
+
+        const firstVisible = visibleOptions[0];
+        if (firstVisible) {
+          recipeSelect.value = firstVisible.value;
+          updateRecipeStatus();
+        }
+      });
+    }
+  </script>
+{% endblock %}

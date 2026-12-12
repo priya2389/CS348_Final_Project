@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Recipe{% endblock %}
+
+{% block content %}
+  <div class="card">
+    <h1>Edit Recipe</h1>
+  </div>
+
+  <div class="card">
+    <form method="post" action="{{ url_for('recipes.edit_recipe', recipe_id=recipe.id) }}">
+      <div class="row">
+        <div class="col">
+          <label>Name</label>
+          <input type="text" name="name" value="{{ recipe.name }}">
+
+          <label>Cuisine</label>
+          <select name="cuisine">
+            {% for cuisine in cuisines %}
+              <option value="{{ cuisine }}" {% if cuisine == recipe.cuisine %}selected{% endif %}>{{ cuisine }}</option>
+            {% endfor %}
+          </select>
+
+          <label>Prep Minutes</label>
+          <input type="number" name="prep_minutes" value="{{ recipe.total_time // 2 }}" min="0" step="1" data-validation-type="whole-number">
+
+          <label>Cook Minutes</label>
+          <input type="number" name="cook_minutes" value="{{ recipe.total_time - (recipe.total_time // 2) }}" min="0" step="1" data-validation-type="whole-number">
+
+          <label>Servings</label>
+          <input type="number" name="servings" value="{{ recipe.servings if recipe.servings is defined else 2 }}" min="1" step="1" data-validation-type="whole-number">
+        </div>
+        <div class="col">
+          <label>Meal Type</label>
+          <select name="meal_type">
+            {% for meal_type in meal_types %}
+              <option value="{{ meal_type }}" {% if meal_type == recipe.meal_type %}selected{% endif %}>{{ meal_type }}</option>
+            {% endfor %}
+          </select>
+
+          <label>Ingredients</label>
+          <div class="ingredient-picker">
+            <div class="ingredient-search-row">
+              <input id="ingredient_search" list="ingredient_options" placeholder="Search ingredients..." autocomplete="off">
+              <button type="button" class="small-button" id="add_ingredient_button">Add</button>
+            </div>
+            <datalist id="ingredient_options">
+              {% for ingredient in ingredient_rows %}
+                <option value="{{ ingredient.name }}" data-ingredient-id="{{ ingredient.ingredient_id }}"></option>
+              {% endfor %}
+            </datalist>
+            <div id="selected_ingredient_list" class="selected-ingredient-list">
+              {% for ingredient in recipe.ingredients %}
+                <div class="selected-ingredient-row">
+                  <input type="hidden" name="ingredient_ids" value="{{ ingredient.ingredient_id }}">
+                  <span class="item-name">{{ ingredient.name }}</span>
+                  <div class="quantity-box">
+                    <input type="number" name="ingredient_grams" min="1" step="any" value="{{ ingredient.quantity }}" required data-validation-type="positive-number">
+                    <span class="muted">g</span>
+                  </div>
+                  <button type="button" class="small-button secondary remove-ingredient-button">Remove</button>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <label>Instructions</label>
+          <textarea rows="8" name="instructions" placeholder="Recipe steps placeholder"></textarea>
+        </div>
+      </div>
+
+      <div class="button-row">
+        <button type="submit">Save Changes</button>
+        <a class="button-link secondary" href="{{ url_for('recipes.list_recipes') }}">Cancel</a>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const ingredientSearch = document.getElementById('ingredient_search');
+    const ingredientOptions = document.querySelectorAll('#ingredient_options option');
+    const addIngredientButton = document.getElementById('add_ingredient_button');
+    const selectedIngredientList = document.getElementById('selected_ingredient_list');
+    const selectedIngredientIds = new Set(
+      Array.from(selectedIngredientList.querySelectorAll('input[type="hidden"][name="ingredient_ids"]')).map(function (input) {
+        return input.value;
+      })
+    );
+
+    function addIngredientRow(name, ingredientId) {
+      if (selectedIngredientIds.has(String(ingredientId))) {
+        ingredientSearch.value = '';
+        return;
+      }
+
+      const row = document.createElement('div');
+      row.className = 'selected-ingredient-row';
+      row.innerHTML = `
+        <input type="hidden" name="ingredient_ids" value="${ingredientId}">
+        <span class="item-name">${name}</span>
+        <div class="quantity-box">
+          <input type="number" name="ingredient_grams" min="1" step="any" value="100" required data-validation-type="positive-number">
+          <span class="muted">g</span>
+        </div>
+        <button type="button" class="small-button secondary remove-ingredient-button">Remove</button>
+      `;
+
+      selectedIngredientIds.add(String(ingredientId));
+      selectedIngredientList.appendChild(row);
+      row.querySelector('.remove-ingredient-button').addEventListener('click', function () {
+        selectedIngredientIds.delete(String(ingredientId));
+        row.remove();
+      });
+      ingredientSearch.value = '';
+    }
+
+    addIngredientButton.addEventListener('click', function () {
+      const selectedValue = ingredientSearch.value.trim();
+      const option = Array.from(ingredientOptions).find(item => item.value === selectedValue);
+      if (!option) {
+        alert('Please choose an ingredient from the list.');
+        return;
+      }
+      addIngredientRow(option.value, option.dataset.ingredientId);
+    });
+
+    ingredientSearch.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        addIngredientButton.click();
+      }
+    });
+
+    document.querySelectorAll('.remove-ingredient-button').forEach(function (button) {
+      button.addEventListener('click', function () {
+        const row = button.closest('.selected-ingredient-row');
+        const hidden = row.querySelector('input[type="hidden"][name="ingredient_ids"]');
+        if (hidden) {
+          selectedIngredientIds.delete(String(hidden.value));
+        }
+        row.remove();
+      });
+    });
+  </script>
+{% endblock %}

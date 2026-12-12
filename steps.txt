@@ -1,0 +1,15 @@
+first I created a venv 
+
+stack: 
+- flask
+- postgres 
+
+1. create the frontend outline
+2. try with mock data
+3. connect to postgres backend
+4. implement recipes functionality
+5. implement meal plan functionality
+6. input validation and security
+7. test
+8. format home page and other pages better
+9. add any additional missing functionality

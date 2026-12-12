@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+
+{% block title %}Meal Plan{% endblock %}
+
+{% block content %}
+  <div class="card">
+    <h1>Meal Plan</h1>
+  </div>
+
+  <div class="card">
+    <h2>Weekly Schedule</h2>
+    {% if schedule_days %}
+      <div class="schedule-grid">
+        <div class="cell header">Meal Type</div>
+        {% for day in schedule_days %}
+          <div class="cell header">{{ day }}</div>
+        {% endfor %}
+
+        {% for meal_type in meal_types %}
+          <div class="cell"><strong>{{ meal_type }}</strong></div>
+          {% for day in schedule_days %}
+            {% set slot = schedule_map.get(day, {}).get(meal_type) %}
+            <div class="cell">
+              {% if slot %}
+                <a href="{{ url_for('meal_plan.edit_entry', plan_id=slot.plan_id) }}">{{ slot.recipe }}</a>
+              {% else %}
+                <a href="{{ url_for('meal_plan.add_entry', meal_day=day, meal_type=meal_type) }}">Empty</a>
+              {% endif %}
+            </div>
+          {% endfor %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <p>No meal plan entries yet.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Meal Plan Entries</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Day</th>
+          <th>Meal Type</th>
+          <th>Recipe</th>
+          <th>Servings</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for entry in meal_rows %}
+          <tr>
+            <td>{{ entry.day }}</td>
+            <td>{{ entry.meal_type }}</td>
+            <td>{{ entry.recipe }}</td>
+            <td>{{ entry.servings }}</td>
+            <td>
+              <div class="table-actions compact-actions">
+                <a class="button-link secondary" href="{{ url_for('meal_plan.edit_entry', plan_id=entry.plan_id) }}">Edit</a>
+                <form method="post" action="{{ url_for('meal_plan.delete_entry', plan_id=entry.plan_id) }}">
+                  <button type="submit" class="secondary">Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if add_day %}
+    <div class="card">
+      <h2>Add Meal Plan Entry</h2>
+      <form method="post" action="{{ url_for('meal_plan.add_entry') }}">
+        <div class="row">
+          <div class="col">
+            <label>Day of Week</label>
+            <select name="meal_day">
+              {% for day in ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] %}
+                <option value="{{ day }}" {% if day == add_day %}selected{% endif %}>{{ day }}</option>
+              {% endfor %}
+            </select>
+
+            <label>Meal Type</label>
+            <select name="meal_type">
+              {% for meal_type in meal_types %}
+                <option value="{{ meal_type }}" {% if meal_type == (add_meal_type or meal_types[0]) %}selected{% endif %}>{{ meal_type }}</option>
+              {% endfor %}
+            </select>
+
+            <label>Recipe</label>
+            <input id="recipe_filter" type="text" placeholder="Search recipes..." autocomplete="off">
+            <select id="recipe_select" name="recipe_id" size="8" required>
+              {% for recipe in recipe_rows %}
+                <option value="{{ recipe.recipe_id }}">{{ recipe.name }}</option>
+              {% endfor %}
+            </select>
+            <small>Search for an existing recipe to add.</small>
+          </div>
+          <div class="col">
+            <label>Servings Planned</label>
+            <input type="number" name="servings_planned" value="1" min="1" step="1" required data-validation-type="whole-number">
+
+            <div class="button-row">
+              <button type="submit">Save Meal Plan</button>
+              <a class="button-link secondary" href="{{ url_for('meal_plan.show_schedule') }}">Cancel</a>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  {% endif %}
+
+  <script>
+    const recipeFilter = document.getElementById('recipe_filter');
+    const recipeSelect = document.getElementById('recipe_select');
+
+    if (recipeFilter && recipeSelect) {
+      const options = Array.from(recipeSelect.options);
+
+      recipeFilter.addEventListener('input', function () {
+        const query = recipeFilter.value.trim().toLowerCase();
+
+        options.forEach(function (option) {
+          const matches = option.text.toLowerCase().includes(query);
+          option.hidden = !matches;
+        });
+
+        if (!query) {
+          recipeSelect.selectedIndex = 0;
+          return;
+        }
+
+        const firstVisible = options.find(function (option) {
+          return !option.hidden;
+        });
+
+        if (firstVisible) {
+          recipeSelect.value = firstVisible.value;
+        }
+      });
+    }
+  </script>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Meal Plan{% endblock %}
+
+{% block content %}
+  <div class="card">
+    <h1>Edit Meal Plan Entry</h1>
+  </div>
+
+  <div class="card">
+    <form method="post" action="{{ url_for('meal_plan.edit_entry', plan_id=entry.plan_id) }}">
+      <div class="row">
+        <div class="col">
+          <label>Date</label>
+          <input type="date" name="meal_date" value="{{ entry.date }}" required>
+
+          <label>Meal Type</label>
+          <select name="meal_type">
+            {% for meal_type in meal_types %}
+              <option value="{{ meal_type }}" {% if meal_type == entry.meal_type %}selected{% endif %}>{{ meal_type }}</option>
+            {% endfor %}
+          </select>
+
+          <label>Recipe</label>
+          <select name="recipe_id">
+            {% for recipe in recipe_rows %}
+              <option value="{{ recipe.recipe_id }}" {% if recipe.recipe_id == entry.recipe_id %}selected{% endif %}>{{ recipe.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col">
+          <label>Servings Planned</label>
+          <input type="number" name="servings_planned" value="{{ entry.servings }}" min="1" step="1" required data-validation-type="whole-number">
+
+          <div class="button-row">
+            <button type="submit">Save Changes</button>
+            <a class="button-link secondary" href="{{ url_for('meal_plan.show_schedule') }}">Cancel</a>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="card">
+    <form method="post" action="{{ url_for('meal_plan.delete_entry', plan_id=entry.plan_id) }}">
+      <div class="button-row">
+        <button type="submit" class="danger">Delete Entry</button>
+      </div>
+    </form>
+  </div>
+{% endblock %}

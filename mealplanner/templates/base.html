@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Meal Planner{% endblock %}</title>
+    <style>
+      :root {
+        --palette-primary: #522D60;
+        --palette-secondary: #80426E;
+        --palette-accent: #F2A67B;
+        --palette-accent-2: #FFD38B;
+        --palette-cream: #F5E8D8;
+        --palette-cream-strong: #F9F3EA;
+        --palette-text: #2E2433;
+        --palette-border: rgba(82, 45, 96, 0.22);
+        --palette-shadow: rgba(82, 45, 96, 0.08);
+      }
+
+      body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        background: #F5F3F0;
+        color: var(--palette-text);
+      }
+      nav {
+        background: var(--palette-primary);
+        color: white;
+        padding: 18px 24px;
+        box-shadow: 0 8px 20px var(--palette-shadow);
+      }
+      nav a {
+        color: white;
+        text-decoration: none;
+        margin-right: 18px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        transition: opacity 0.2s ease;
+      }
+      nav a:hover {
+        opacity: 0.8;
+        text-decoration: none;
+      }
+      .container {
+        max-width: 1220px;
+        margin: 10px auto;
+        padding: 0 8px 20px;
+      }
+      .card {
+        background: #ffffff;
+        border-radius: 18px;
+        padding: 18px 18px;
+        box-shadow: 0 8px 18px rgba(82, 45, 96, 0.06);
+        margin-bottom: 14px;
+        border: 1px solid var(--palette-border);
+      }
+      h1, h2, h3 {
+        margin-top: 0;
+        margin-bottom: 8px;
+        color: var(--palette-primary);
+        line-height: 1.2;
+      }
+      h1 {
+        font-size: clamp(1.5rem, 1.8vw, 2.1rem);
+      }
+      h2 {
+        font-size: clamp(1.05rem, 1.2vw, 1.4rem);
+      }
+      p, li, td, th, small, label, input, select, textarea, button {
+        line-height: 1.45;
+      }
+      .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      .row {
+        display: flex;
+        gap: 18px;
+        flex-wrap: wrap;
+      }
+      .col {
+        flex: 1;
+        min-width: 220px;
+      }
+      label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 700;
+        color: var(--palette-secondary);
+        font-size: 0.96rem;
+      }
+      input, select, textarea, button {
+        width: 100%;
+        padding: 10px 12px;
+        margin-bottom: 12px;
+        box-sizing: border-box;
+        border: 1px solid rgba(128, 66, 110, 0.25);
+        border-radius: 10px;
+        font-size: 0.96rem;
+        background: #fff;
+      }
+      input:focus, select:focus, textarea:focus {
+        border-color: var(--palette-secondary);
+        outline: 2px solid rgba(128, 66, 110, 0.12);
+        box-shadow: 0 0 0 2px rgba(128, 66, 110, 0.08);
+      }
+      textarea {
+        resize: vertical;
+        min-height: 120px;
+      }
+      button,
+      .button-link {
+        display: inline-block;
+        width: auto;
+        padding: 8px 12px;
+        border: 0;
+        border-radius: 10px;
+        background: var(--palette-secondary);
+        color: white;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        box-shadow: none;
+        font-size: 0.86rem;
+      }
+      .button-link.secondary,
+      button.secondary {
+        background: var(--palette-cream);
+        color: var(--palette-primary);
+        box-shadow: none;
+        border: 1px solid rgba(82, 45, 96, 0.15);
+      }
+      .button-link.danger,
+      button.danger {
+        background: var(--palette-primary);
+        color: white;
+        box-shadow: none;
+      }
+      .button-row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-top: 8px;
+      }
+      select[size] {
+        min-height: 180px;
+        background: #fff;
+      }
+      select[size] option {
+        padding: 8px 10px;
+        border-radius: 6px;
+      }
+      select[size] option:checked {
+        background: var(--palette-primary);
+        color: white;
+        font-weight: 700;
+      }
+      select[size] option:hover {
+        background: #f8eedb;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      th, td {
+        border: 1px solid #dfe7ef;
+        padding: 12px 10px;
+        text-align: left;
+        vertical-align: top;
+      }
+      th {
+        background: var(--palette-cream);
+        color: var(--palette-primary);
+      }
+      tbody tr:nth-child(even) {
+        background: #fafcff;
+      }
+      .table-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 0;
+      }
+      .table-actions form {
+        margin: 0;
+        display: inline-block;
+      }
+      .table-actions a,
+      .table-actions button {
+        margin: 0;
+        vertical-align: middle;
+        padding: 6px 10px;
+        font-size: 0.78rem;
+      }
+      .compact-actions {
+        min-width: 150px;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 18px;
+        margin-top: 8px;
+      }
+      .stat-box {
+        background: var(--palette-cream-strong);
+        border: 1px solid rgba(128, 66, 110, 0.15);
+        border-radius: 16px;
+        padding: 20px 18px;
+        box-shadow: none;
+      }
+      .stat-box h3 {
+        margin-bottom: 8px;
+        font-size: 0.95rem;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        color: var(--palette-secondary);
+      }
+      .stat-box p {
+        margin: 0;
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: var(--palette-primary);
+      }
+      .schedule-grid {
+        display: grid;
+        grid-template-columns: 120px repeat(7, minmax(140px, 1fr));
+        gap: 10px;
+        align-items: stretch;
+        overflow-x: auto;
+        min-width: 980px;
+        padding: 6px 0 2px;
+      }
+      .cell {
+        border: 1px solid rgba(82, 45, 96, 0.12);
+        background: #F9F3EA;
+        min-height: 98px;
+        padding: 10px 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        font-size: 0.92rem;
+        line-height: 1.35;
+        word-break: break-word;
+        overflow-wrap: anywhere;
+        border-radius: 12px;
+        box-shadow: none;
+      }
+      .cell.header {
+        background: var(--palette-accent-2);
+        font-weight: 700;
+        min-height: 56px;
+        color: var(--palette-primary);
+      }
+      .cell strong {
+        font-size: 0.96rem;
+      }
+      .cell a {
+        color: #1f4e79;
+        font-weight: 700;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        padding: 6px 8px;
+        border-radius: 8px;
+        transition: background 0.2s ease, color 0.2s ease;
+      }
+      .cell a:hover {
+        text-decoration: none;
+        background: rgba(31, 78, 121, 0.06);
+        color: #0f2d45;
+      }
+      .meal-plan-controls {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+      }
+      .meal-plan-controls .col {
+        min-width: 180px;
+      }
+      .ingredient-picker {
+        display: grid;
+        gap: 10px;
+        margin-top: 8px;
+      }
+      .ingredient-search-row {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      .ingredient-search-row input {
+        flex: 1;
+        margin: 0;
+      }
+      .selected-ingredient-list {
+        display: grid;
+        gap: 8px;
+      }
+      .selected-ingredient-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 12px;
+        background: var(--palette-cream);
+        border: 1px solid rgba(82, 45, 96, 0.12);
+        border-radius: 8px;
+      }
+      .selected-ingredient-row .item-name {
+        font-weight: 700;
+        flex: 1;
+      }
+      .selected-ingredient-row .quantity-box {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .selected-ingredient-row input {
+        width: 110px;
+        margin: 0;
+      }
+      .small-button {
+        padding: 6px 10px;
+        font-size: 0.8rem;
+      }
+      .muted {
+        color: #6b5f6b;
+        font-size: 0.88rem;
+      }
+      .empty-state {
+        margin: 6px 0 0;
+        color: #475569;
+      }
+      .tag {
+        display: inline-block;
+        background: var(--palette-primary);
+        color: white;
+        border-radius: 999px;
+        padding: 6px 12px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        box-shadow: none;
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <a href="/">Home</a>
+      <a href="/recipes">Recipes</a>
+      <a href="/meal-plan">Meal Plan</a>
+    </nav>
+
+    <div class="container">
+      {% block content %}{% endblock %}
+    </div>
+
+    <script>
+      function validateNumberInput(input) {
+        const value = input.value.trim();
+        const validationType = input.dataset.validationType || 'whole-number';
+        const minValue = Number(input.min || 0);
+
+        if (value === '') {
+          if (input.required) {
+            input.setCustomValidity('This field is required.');
+          } else {
+            input.setCustomValidity('');
+          }
+          return !input.required;
+        }
+
+        const numericValue = Number(value);
+
+        if (!Number.isFinite(numericValue)) {
+          input.setCustomValidity(validationType === 'positive-number'
+            ? 'Please enter a positive number.'
+            : 'Please enter a whole number.');
+          return false;
+        }
+
+        if (validationType === 'whole-number') {
+          if (!Number.isInteger(numericValue) || numericValue < minValue) {
+            input.setCustomValidity('Please enter a whole number.');
+            return false;
+          }
+        } else if (numericValue <= 0 || numericValue < minValue) {
+          input.setCustomValidity('Please enter a positive number.');
+          return false;
+        }
+
+        input.setCustomValidity('');
+        return true;
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('input[type="number"]').forEach(function (input) {
+          input.addEventListener('input', function () {
+            input.setCustomValidity('');
+          });
+
+          input.addEventListener('blur', function () {
+            if (input.value.trim() !== '') {
+              validateNumberInput(input);
+              if (input.validationMessage) {
+                input.reportValidity();
+              }
+            }
+          });
+        });
+
+        document.querySelectorAll('form').forEach(function (form) {
+          form.addEventListener('submit', function (event) {
+            let allValid = true;
+
+            form.querySelectorAll('input[type="number"]').forEach(function (input) {
+              const isValid = validateNumberInput(input);
+              if (!isValid) {
+                allValid = false;
+                input.reportValidity();
+              }
+            });
+
+            if (!allValid) {
+              event.preventDefault();
+            }
+          });
+        });
+      });
+    </script>
+  </body>
+</html>
