@@ -145,8 +145,6 @@ def recipe_exists(recipe_id):
 
 # ---------- writes (caller commits) ----------
 
-#THIRD
-#Query is below, values given from the user entering 
 def insert_recipe(name, cuisine_id, prep_minutes, cook_minutes, servings, instructions):
     return db.session.execute(
         text(

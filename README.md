@@ -2,8 +2,8 @@
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
-pip install flask flask-sqlalchemy psycopg2-binary
-psql -d cs348_db -f SCHEMA_001.sql -f SCHEMA_002.sql -f TEST_DATA_001.sql
+pip install -r requirements.txt
+psql -d cs348_db -f SCHEMA_001.sql -f SCHEMA_002.sql -f TEST_DATA_001.sql -f TEST_DATA_002.sql
 export DATABASE_URL=postgresql+psycopg2://<user>@localhost:5432/cs348_db   # optional
 flask --app mealplanner:create_app run
 ```

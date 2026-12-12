@@ -6,13 +6,10 @@ from sqlalchemy import text
 
 from ..db import db
 
-#FIRST
-#SHOW QUERY "SELECT name FROM cuisine ORDER BY name"
 def get_cuisine_names():
     rows = db.session.execute(text("SELECT name FROM cuisine ORDER BY name")).fetchall()
     return [row[0] for row in rows]
 
-#SHOW QUERY "SELECT name FROM meal_type ORDER BY meal_type_id"
 def get_meal_type_names():
     rows = db.session.execute(text("SELECT name FROM meal_type ORDER BY meal_type_id")).fetchall()
     return [row[0] for row in rows]
@@ -31,9 +28,6 @@ def get_ingredient_rows():
         for row in rows
     ]
 
-#FOURTH
-#refreshing the list of recipes each time to populate dropdown
-#Query: "SELECT recipe_id, name FROM recipe ORDER BY name"%
 def get_recipe_choices():
     return db.session.execute(
         text("SELECT recipe_id, name FROM recipe ORDER BY name")

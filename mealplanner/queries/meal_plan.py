@@ -164,7 +164,5 @@ def update_meal_plan_entry(plan_id, meal_date, meal_type_id, recipe_id, servings
         },
     )
 
-#SECOND
-#Query: ""
 def delete_meal_plan_entry(plan_id):
     db.session.execute(text("DELETE FROM meal_plan WHERE plan_id = :plan_id"), {"plan_id": plan_id})
