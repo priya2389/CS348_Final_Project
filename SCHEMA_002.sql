@@ -13,3 +13,8 @@ CREATE INDEX IF NOT EXISTS idx_meal_plan_dow_meal_type
 -- Only used for meal_date range filters, which no page sends any more
 -- (the schedule repeats by weekday), so it is replaced by the index above.
 DROP INDEX IF EXISTS idx_meal_plan_date;
+
+-- Not part of the Stage 3 index design, so removed.
+DROP INDEX IF EXISTS idx_meal_plan_recipe;
+DROP INDEX IF EXISTS idx_recipe_ingr_ingredient;
+DROP INDEX IF EXISTS idx_recipe_meal_type_meal_type;

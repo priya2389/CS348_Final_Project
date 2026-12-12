@@ -49,11 +49,7 @@ CREATE TABLE meal_plan (
     servings_planned NUMERIC(4,1) NOT NULL DEFAULT 1 CHECK (servings_planned > 0)
 );
 
-CREATE INDEX idx_meal_plan_date ON meal_plan(meal_date);
-CREATE INDEX idx_meal_plan_recipe ON meal_plan(recipe_id);
 CREATE INDEX idx_recipe_cuisine ON recipe(cuisine_id);
-CREATE INDEX idx_recipe_ingr_ingredient ON recipe_ingredient(ingredient_id);
-CREATE INDEX idx_recipe_meal_type_meal_type ON recipe_meal_type(meal_type_id);
 
 INSERT INTO meal_type (name) VALUES
     ('Breakfast'),
