@@ -67,11 +67,9 @@ so `SET enable_seqscan = off` is used to show the plan.
 
 ## AI Usage
 
-- **Tools:** Claude Code (Anthropic) in VS Code. <!-- TODO: add any other tools you used (ChatGPT, Copilot, ...) -->
-- **What AI assisted with:**
-  - Stage 3: adding the SERIALIZABLE transaction helper and conflict handling (`db.py`, routes), the
-    `SCHEMA_002.sql` indexes, a concurrency test script, and drafting this README.
-  - <!-- TODO: list earlier help, e.g. Flask/Jinja templates, SQL queries, validation, test data -->
-- **How I verified/modified the output:** <!-- TODO: in your own words, e.g. ran EXPLAIN to confirm index use,
-  ran the app and tested add/edit/delete and the report filters, checked isolation-level behavior against the
-  PostgreSQL docs (Transaction Isolation chapter) and the Flask-SQLAlchemy docs, and changed X/Y. -->
+- All planning of requirement satisfaction was done alone by me on paper
+- I used chatGPT to troubleshoot while downloading/installing postgres and setting up GCP
+- I used Claude Code in VS Code to implement my designs into actual code
+- Most SQL queries were written by me as well, I used Claude Code (again) to help me figure out where to insert the queries and debug
+- I used Claude code again, to generate sample data to test the application with
+- The main schema and frontend was AI generated but I ensured that I understand what each component was doing
